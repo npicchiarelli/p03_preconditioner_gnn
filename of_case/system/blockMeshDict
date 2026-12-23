@@ -1,0 +1,80 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2512                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Square [0, L] x [0, L], one cell thick (2D), N x N cells.
+// Based on ITHACA-FV tutorials/CFD/02thermalBlock.
+L       0.9;
+H       0.01;
+N       24;
+
+scale   1;
+
+vertices
+(
+    (0  0  0)
+    ($L 0  0)
+    ($L $L 0)
+    (0  $L 0)
+    (0  0  $H)
+    ($L 0  $H)
+    ($L $L $H)
+    (0  $L $H)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ($N $N 1) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+// Patches in alphabetical order, matching the existing mesh's face numbering.
+boundary
+(
+    bottom
+    {
+        type patch;
+        faces ((0 1 5 4));
+    }
+    frontandback
+    {
+        type empty;
+        faces ((0 3 2 1) (4 5 6 7));
+    }
+    left
+    {
+        type patch;
+        faces ((0 4 7 3));
+    }
+    right
+    {
+        type patch;
+        faces ((1 2 6 5));
+    }
+    top
+    {
+        type patch;
+        faces ((3 7 6 2));
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

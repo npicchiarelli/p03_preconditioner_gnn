@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "preconditioner_gnn"
+version = "0.1.0"
+description = "Learning a preconditioner with a Graph Neural Network."
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    # pybind11/eigen.h returns Eigen dense matrices as numpy arrays.
+    "numpy",
+    # of_pybind11_system.get_system_matrix: pybind11 returns Eigen sparse
+    # matrices as scipy.sparse.
+    "scipy",
+
+    # Our fork's num_cell_bugfix branch, NOT upstream mathLab/Smithers.
+    # Upstream mesh_parser.py computes `num_cell = max(self.owner)`, which is the
+    # highest cell index rather than a count and ignores `neighbour` entirely, so
+    # FoamMesh silently undercounts cells. The branch fixes it to
+    # `max(max(owner), max(neighbour)) + 1`.
+    # NB: the PyPI release `smithers==0.0.1` is useless here -- it predates
+    # mesh_parser.py and has no FoamMesh at all.
+    "smithers @ git+https://github.com/npicchiarelli/Smithers.git@num_cell_bugfix",
+
+    # smithers.io.openfoam imports Ofpp but never declares it, so declare it here.
+    "Ofpp>=0.12",
+    # Same for vtk: smithers/io/__init__.py imports its VTK handlers, so
+    # `import smithers.io.openfoam` fails without it.
+    "vtk",
+]
+
+# The extension modules in of_binder/ are NOT built by pip: build them with wmake
+# (OpenFOAM and ITHACA-FV sourced), which writes of_binder/<name>.so next to the
+# sources, then install this project in editable mode:
+#   (cd of_binder && wmake) && pip install -e .
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["of_binder*"]
